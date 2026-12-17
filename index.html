@@ -140,8 +140,18 @@
     [1,2,3].map(r=>'<div class="seg r'+r+'" data-r="'+r+'" tabindex="0"></div>').join('')+
     '</div></div>').join('');
 
+  // 시트가 "2-5"를 날짜(2월 5일)나 숫자로 바꿔 저장했어도 "2-5"로 되돌리기
+  function normCls(v){
+    const s = String(v==null?'':v).trim();
+    if(/^\d+-\d+$/.test(s)) return s;
+    let d = null;
+    if(/^\d{5}(\.\d+)?$/.test(s)) d = new Date(1899, 11, 30 + Math.floor(+s));
+    else if(isNaN(+s)){ const t = Date.parse(s); if(!isNaN(t)) d = new Date(t); }
+    return d ? (d.getMonth()+1)+'-'+d.getDate() : s;
+  }
+
   function tally(){
-    const list = rows.filter(r => cls==='all' || r.cls===cls)
+    const list = rows.filter(r => cls==='all' || normCls(r.cls)===cls)
       .filter(r => new Set([r.a,r.b,r.c]).size===3 && [r.a,r.b,r.c].every(x=>['1','2','3'].includes(x)));
     const t = {}; ITEMS.forEach(([k])=> t[k]=[0,0,0]);
     list.forEach(r => ITEMS.forEach(([k])=> t[k][+r[k]-1]++));
